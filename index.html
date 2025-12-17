@@ -3,11 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>RATER TARA Bot App</title>
+    <title>RATER TARA Bot</title>
     <style>
+        /* বেসিক ডিজাইন */
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #1e1e1e;
+            background-color: #121212; /* ডার্ক ব্যাকগ্রাউন্ড */
             display: flex;
             justify-content: center;
             align-items: center;
@@ -16,60 +17,58 @@
         }
         .chat-container {
             width: 100%;
-            max-width: 400px; /* মোবাইলের জন্য পারফেক্ট সাইজ */
-            background: #fff;
+            max-width: 400px;
+            background: #ffffff;
             border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.6);
             overflow: hidden;
             display: flex;
             flex-direction: column;
             height: 95vh;
         }
+        /* হেডার */
         .header {
-            background-color: #2AABEE;
+            background: linear-gradient(90deg, #0088cc, #005f8f);
             color: white;
             padding: 15px;
             text-align: center;
             font-weight: bold;
             font-size: 18px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
+        /* মেসেজ এরিয়া */
         .messages {
             flex: 1;
             padding: 15px;
             overflow-y: auto;
+            background-color: #efe7dd; /* টেলিগ্রাম বাবল ব্যাকগ্রাউন্ড */
             background-image: url('https://web.telegram.org/img/bg_0.png'); 
-            background-color: #e5ddd5;
             display: flex;
             flex-direction: column;
             gap: 10px;
         }
+        /* মেসেজ বাবল */
         .message-bubble {
             padding: 10px 14px;
-            border-radius: 10px;
+            border-radius: 12px;
             max-width: 85%;
             font-size: 14px;
-            line-height: 1.4;
+            line-height: 1.5;
             position: relative;
             word-wrap: break-word;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            box-shadow: 0 1px 1px rgba(0,0,0,0.1);
         }
         .user-msg {
-            background-color: #dcf8c6; /* ইউজারের মেসেজ সবুজ */
+            background-color: #d9fdd3; /* ইউজারের মেসেজ (হালকা সবুজ) */
             align-self: flex-end;
             border-bottom-right-radius: 0;
         }
         .bot-msg {
-            background-color: #ffffff; /* বটের মেসেজ সাদা */
+            background-color: #ffffff; /* বটের মেসেজ (সাদা) */
             align-self: flex-start;
             border-bottom-left-radius: 0;
         }
-        .media-preview {
-            max-width: 100%;
-            border-radius: 8px;
-            margin-bottom: 5px;
-            display: block;
-        }
+        /* ইনপুট এরিয়া */
         .input-area {
             display: flex;
             padding: 10px;
@@ -83,11 +82,13 @@
             border: none;
             border-radius: 20px;
             outline: none;
-            margin: 0 5px;
+            margin: 0 8px;
             background: white;
+            font-size: 15px;
         }
+        /* সেন্ড বাটন */
         button {
-            background-color: #2AABEE;
+            background-color: #0088cc;
             color: white;
             border: none;
             padding: 10px;
@@ -98,39 +99,67 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 18px;
+            transition: background 0.2s;
         }
-        button:hover { background-color: #2293ce; }
-        .bot-msg a { color: #007bff; text-decoration: none; font-weight: bold; }
+        button:hover { background-color: #006699; }
+        
+        /* এটাচমেন্ট বাটন */
+        .attach-btn {
+            background: none;
+            color: #555;
+            font-size: 22px;
+            width: auto;
+            height: auto;
+            padding: 0 5px;
+            border-radius: 0;
+        }
+        .attach-btn:hover { background: none; color: #0088cc; }
+
+        /* প্রিভিউ স্টাইল */
+        .media-preview {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            display: block;
+        }
+        /* লিংকের কালার */
+        .bot-msg a { color: #0088cc; text-decoration: none; font-weight: bold; }
     </style>
 </head>
 <body>
 
 <div class="chat-container">
     <div class="header">𝐑𝐀𝐓𝐄𝐑 𝐓𝐀𝐑𝐀 Support</div>
+    
     <div class="messages" id="messageBox">
-        <div class="message-bubble bot-msg">
-            হ্যালো!👇
+        <div style="text-align: center; font-size: 12px; color: gray; margin-bottom: 10px;">
+            আজকের তারিখ: <span id="dateDisplay"></span>
         </div>
     </div>
     
     <div class="input-area">
+        <!-- ফাইল ইনপুট -->
         <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect()">
-        <button class="attach-btn" onclick="document.getElementById('fileInput').click()" style="background:none; color:black;">📎</button>
-        <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." />
+        
+        <!-- এটাচ বাটন -->
+        <button class="attach-btn" onclick="document.getElementById('fileInput').click()">📎</button>
+        
+        <!-- টেক্সট ইনপুট -->
+        <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." autocomplete="off" />
+        
+        <!-- সেন্ড বাটন -->
         <button onclick="handleUserAction()">➤</button>
     </div>
 </div>
 
 <script>
     // ==========================================
-    // আপনার টোকেন এবং চ্যাট আইডি এখানে বসান
-    // (ভুল হলেও সমস্যা নেই, অ্যাপে রিপ্লাই দেখাবে)
+    // আপনার কনফিগারেশন (সেট করা আছে)
     // ==========================================
-    const botToken = "YOUR_BOT_TOKEN_HERE"; 
-    const chatId = "YOUR_CHAT_ID_HERE";     
+    const botToken = "7617055603:AAF5mjV-9amzPOVLktjbHM7MrxUzty75zZM"; 
+    const chatId = "-1003119670905";     
 
-    // আপনার অটো রিপ্লাই টেক্সট (HTML)
+    // অটো রিপ্লাই মেসেজ
     const autoReplyText = `
         Welcome to <b>𝐑𝐀𝐓𝐄𝐑 𝐓𝐀𝐑𝐀 Bot 🔥</b><br>
         💎 ভাইরাল প্রিমিয়াম কনটেন্টের একমাত্র নির্ভরযোগ্য জায়গা!<br><br>
@@ -147,8 +176,14 @@
         ━━━━━━━━━━━━━━
     `;
 
+    // ফ্ল্যাগ: ওয়েলকাম মেসেজ দেওয়া হয়েছে কি না?
+    let hasWelcomed = false;
     let selectedFile = null;
 
+    // আজকের তারিখ দেখানোর জন্য
+    document.getElementById("dateDisplay").innerText = new Date().toLocaleDateString('bn-BD');
+
+    // ফাইল সিলেক্ট করলে
     function handleFileSelect() {
         const fileInput = document.getElementById("fileInput");
         if (fileInput.files.length > 0) {
@@ -158,90 +193,111 @@
         }
     }
 
-    // এই ফাংশনটি বাটন চাপলে কল হবে
+    // ইউজার যখন সেন্ড বাটনে চাপ দিবে
     function handleUserAction() {
         const inputField = document.getElementById("msgInput");
         const textMessage = inputField.value;
 
+        // খালি মেসেজ আটকাতে
         if (textMessage.trim() === "" && !selectedFile) return;
 
-        // ১. আগে ইউজারের মেসেজ স্ক্রিনে দেখাবে
+        // ১. ইউজারের মেসেজ স্ক্রিনে দেখান
         addMessageToScreen(textMessage, selectedFile, 'user');
 
-        // ২. ১ সেকেন্ড পর নিশ্চিতভাবে অটো রিপ্লাই আসবে
-        setTimeout(() => {
-            sendAutoReply();
-        }, 1000); 
+        // ২. অটো রিপ্লাই লজিক (শুধু প্রথমবার কাজ করবে)
+        if (!hasWelcomed) {
+            setTimeout(() => {
+                addMessageToScreen(autoReplyText, null, 'bot');
+            }, 1000); // ১ সেকেন্ড পর রিপ্লাই
+            hasWelcomed = true; // ফ্ল্যাগ সত্য করে দিলাম, তাই আর রিপ্লাই দিবে না
+        }
 
-        // ৩. ব্যাকগ্রাউন্ডে টেলিগ্রামে পাঠানোর চেষ্টা করবে
+        // ৩. টেলিগ্রামে পাঠানো (ব্যাকগ্রাউন্ডে চলবে)
         sendToTelegram(textMessage, selectedFile);
 
-        // ইনপুট রিসেট
+        // ৪. ইনপুট ক্লিয়ার করা
         inputField.value = "";
         inputField.placeholder = "মেসেজ লিখুন...";
         document.getElementById("fileInput").value = "";
         selectedFile = null;
     }
 
+    // টেলিগ্রামে ডাটা পাঠানোর ফাংশন
     function sendToTelegram(text, file) {
-        // টোকেন না থাকলে টেলিগ্রামে যাবে না, কিন্তু অ্যাপে রিপ্লাই দেখাবে
-        if (botToken === "YOUR_BOT_TOKEN_HERE") return;
-
         const formData = new FormData();
         formData.append("chat_id", chatId);
+
         let apiMethod = "sendMessage";
 
         if (file) {
             const fileType = file.type.split('/')[0];
-            apiMethod = (fileType === 'image') ? "sendPhoto" : (fileType === 'video') ? "sendVideo" : "sendDocument";
-            const paramName = (fileType === 'image') ? "photo" : (fileType === 'video') ? "video" : "document";
-            formData.append(paramName, file);
+            if (fileType === 'image') {
+                apiMethod = "sendPhoto";
+                formData.append("photo", file);
+            } else if (fileType === 'video') {
+                apiMethod = "sendVideo";
+                formData.append("video", file);
+            } else {
+                apiMethod = "sendDocument";
+                formData.append("document", file);
+            }
+            // ফাইলের সাথে ক্যাপশন
             if (text) formData.append("caption", text);
         } else {
+            // শুধু টেক্সট
             formData.append("text", text);
         }
 
+        // API কল
         fetch(`https://api.telegram.org/bot${botToken}/${apiMethod}`, {
             method: "POST",
             body: formData
-        }).catch(err => console.log("Telegram Error (Ignore if testing):", err));
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (!data.ok) console.error("Telegram Error:", data);
+        })
+        .catch(err => console.error("Network Error:", err));
     }
 
-    function sendAutoReply() {
-        addMessageToScreen(autoReplyText, null, 'bot');
-    }
-
+    // স্ক্রিনে মেসেজ দেখানোর ফাংশন
     function addMessageToScreen(text, file, sender) {
         const msgBox = document.getElementById("messageBox");
         const bubble = document.createElement("div");
+        
         bubble.className = `message-bubble ${sender === 'user' ? 'user-msg' : 'bot-msg'}`;
 
+        // ফাইল প্রিভিউ
         if (file) {
             const fileUrl = URL.createObjectURL(file);
             const fileType = file.type.split('/')[0];
+
             if (fileType === 'image') {
                 bubble.innerHTML += `<img src="${fileUrl}" class="media-preview">`;
             } else if (fileType === 'video') {
                 bubble.innerHTML += `<video src="${fileUrl}" class="media-preview" controls></video>`;
             } else {
-                bubble.innerHTML += `<div>📄 ${file.name}</div>`;
+                bubble.innerHTML += `<div>📄 <b>${file.name}</b></div>`;
             }
         }
 
+        // টেক্সট রেন্ডার
         if (text) {
             if (sender === 'bot') {
-                bubble.innerHTML += `<div>${text}</div>`;
+                bubble.innerHTML += `<div>${text}</div>`; // বটের মেসেজে HTML সাপোর্ট
             } else {
                 const textDiv = document.createElement("div");
-                textDiv.innerText = text;
+                textDiv.innerText = text; // ইউজারের মেসেজ প্লেইন টেক্সট
                 bubble.appendChild(textDiv);
             }
         }
 
         msgBox.appendChild(bubble);
+        // অটো স্ক্রল নিচে
         msgBox.scrollTop = msgBox.scrollHeight;
     }
 
+    // এন্টার বাটন চাপলে সেন্ড হবে
     document.getElementById("msgInput").addEventListener("keypress", function(event) {
         if (event.key === "Enter") handleUserAction();
     });
