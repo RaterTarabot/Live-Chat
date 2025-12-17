@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RATER TARA Bot App</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e1e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 400px; /* মোবাইলের জন্য পারফেক্ট সাইজ */
+            background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 95vh;
+        }
+        .header {
+            background-color: #2AABEE;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-image: url('https://web.telegram.org/img/bg_0.png'); 
+            background-color: #e5ddd5;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .message-bubble {
+            padding: 10px 14px;
+            border-radius: 10px;
+            max-width: 85%;
+            font-size: 14px;
+            line-height: 1.4;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        .user-msg {
+            background-color: #dcf8c6; /* ইউজারের মেসেজ সবুজ */
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        .bot-msg {
+            background-color: #ffffff; /* বটের মেসেজ সাদা */
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        .media-preview {
+            max-width: 100%;
+            border-radius: 8px;
+            margin-bottom: 5px;
+            display: block;
+        }
+        .input-area {
+            display: flex;
+            padding: 10px;
+            background: #f0f0f0;
+            align-items: center;
+            border-top: 1px solid #ddd;
+        }
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 20px;
+            outline: none;
+            margin: 0 5px;
+            background: white;
+        }
+        button {
+            background-color: #2AABEE;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+        button:hover { background-color: #2293ce; }
+        .bot-msg a { color: #007bff; text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">𝐑𝐀𝐓𝐄𝐑 𝐓𝐀𝐑𝐀 Support</div>
+    <div class="messages" id="messageBox">
+        <div class="message-bubble bot-msg">
+            হ্যালো!👇
+        </div>
+    </div>
+    
+    <div class="input-area">
+        <input type="file" id="fileInput" style="display: none;" onchange="handleFileSelect()">
+        <button class="attach-btn" onclick="document.getElementById('fileInput').click()" style="background:none; color:black;">📎</button>
+        <input type="text" id="msgInput" placeholder="মেসেজ লিখুন..." />
+        <button onclick="handleUserAction()">➤</button>
+    </div>
+</div>
+
+<script>
+    // ==========================================
+    // আপনার টোকেন এবং চ্যাট আইডি এখানে বসান
+    // (ভুল হলেও সমস্যা নেই, অ্যাপে রিপ্লাই দেখাবে)
+    // ==========================================
+    const botToken = "YOUR_BOT_TOKEN_HERE"; 
+    const chatId = "YOUR_CHAT_ID_HERE";     
+
+    // আপনার অটো রিপ্লাই টেক্সট (HTML)
+    const autoReplyText = `
+        Welcome to <b>𝐑𝐀𝐓𝐄𝐑 𝐓𝐀𝐑𝐀 Bot 🔥</b><br>
+        💎 ভাইরাল প্রিমিয়াম কনটেন্টের একমাত্র নির্ভরযোগ্য জায়গা!<br><br>
+        এখানে পাচ্ছেন একদম ফ্রি + প্রিমিয়াম এক্সক্লুসিভ অ্যাক্সেস 👇<br>
+        ✨ ট্রেন্ডিং ভাইরাল ভিডিও<br>
+        🔥 লাইভ মডেল শো<br>
+        📞 প্রাইভেট কল অ্যাক্সেস<br>
+        🔐 সিক্রেট ও লুকানো প্রিমিয়াম কনটেন্ট<br>
+        ━━━━━━━━━━━━━━<br>
+        🖇️ ভাইরাল জনপ্রিয় নাদিয়া – প্রিমিয়াম শো<br>
+        <a href="https://t.me/VairalNadiya" target="_blank">@VairalNadiya</a><br>
+        <a href="https://t.me/VairalNadiya" target="_blank">http://t.me/VairalNadiya</a><br><br>
+        🔓 এখনই Join করুন & প্রিমিয়াম এক্সপেরিয়েন্স নিন!<br>
+        ━━━━━━━━━━━━━━
+    `;
+
+    let selectedFile = null;
+
+    function handleFileSelect() {
+        const fileInput = document.getElementById("fileInput");
+        if (fileInput.files.length > 0) {
+            selectedFile = fileInput.files[0];
+            document.getElementById("msgInput").placeholder = `ফাইল: ${selectedFile.name}`;
+            document.getElementById("msgInput").focus();
+        }
+    }
+
+    // এই ফাংশনটি বাটন চাপলে কল হবে
+    function handleUserAction() {
+        const inputField = document.getElementById("msgInput");
+        const textMessage = inputField.value;
+
+        if (textMessage.trim() === "" && !selectedFile) return;
+
+        // ১. আগে ইউজারের মেসেজ স্ক্রিনে দেখাবে
+        addMessageToScreen(textMessage, selectedFile, 'user');
+
+        // ২. ১ সেকেন্ড পর নিশ্চিতভাবে অটো রিপ্লাই আসবে
+        setTimeout(() => {
+            sendAutoReply();
+        }, 1000); 
+
+        // ৩. ব্যাকগ্রাউন্ডে টেলিগ্রামে পাঠানোর চেষ্টা করবে
+        sendToTelegram(textMessage, selectedFile);
+
+        // ইনপুট রিসেট
+        inputField.value = "";
+        inputField.placeholder = "মেসেজ লিখুন...";
+        document.getElementById("fileInput").value = "";
+        selectedFile = null;
+    }
+
+    function sendToTelegram(text, file) {
+        // টোকেন না থাকলে টেলিগ্রামে যাবে না, কিন্তু অ্যাপে রিপ্লাই দেখাবে
+        if (botToken === "YOUR_BOT_TOKEN_HERE") return;
+
+        const formData = new FormData();
+        formData.append("chat_id", chatId);
+        let apiMethod = "sendMessage";
+
+        if (file) {
+            const fileType = file.type.split('/')[0];
+            apiMethod = (fileType === 'image') ? "sendPhoto" : (fileType === 'video') ? "sendVideo" : "sendDocument";
+            const paramName = (fileType === 'image') ? "photo" : (fileType === 'video') ? "video" : "document";
+            formData.append(paramName, file);
+            if (text) formData.append("caption", text);
+        } else {
+            formData.append("text", text);
+        }
+
+        fetch(`https://api.telegram.org/bot${botToken}/${apiMethod}`, {
+            method: "POST",
+            body: formData
+        }).catch(err => console.log("Telegram Error (Ignore if testing):", err));
+    }
+
+    function sendAutoReply() {
+        addMessageToScreen(autoReplyText, null, 'bot');
+    }
+
+    function addMessageToScreen(text, file, sender) {
+        const msgBox = document.getElementById("messageBox");
+        const bubble = document.createElement("div");
+        bubble.className = `message-bubble ${sender === 'user' ? 'user-msg' : 'bot-msg'}`;
+
+        if (file) {
+            const fileUrl = URL.createObjectURL(file);
+            const fileType = file.type.split('/')[0];
+            if (fileType === 'image') {
+                bubble.innerHTML += `<img src="${fileUrl}" class="media-preview">`;
+            } else if (fileType === 'video') {
+                bubble.innerHTML += `<video src="${fileUrl}" class="media-preview" controls></video>`;
+            } else {
+                bubble.innerHTML += `<div>📄 ${file.name}</div>`;
+            }
+        }
+
+        if (text) {
+            if (sender === 'bot') {
+                bubble.innerHTML += `<div>${text}</div>`;
+            } else {
+                const textDiv = document.createElement("div");
+                textDiv.innerText = text;
+                bubble.appendChild(textDiv);
+            }
+        }
+
+        msgBox.appendChild(bubble);
+        msgBox.scrollTop = msgBox.scrollHeight;
+    }
+
+    document.getElementById("msgInput").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") handleUserAction();
+    });
+</script>
+
+</body>
+</html>
